@@ -247,7 +247,130 @@
       margin-top: 14px;
       font-weight: bold;
     }
+    /* طبقة التحميل الكاملة على الشاشة */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 61, 36, 0.72);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .loading-box {
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 28px 24px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      border-top: 5px solid var(--gold-accent);
+    }
+
+    .spinner {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 16px;
+      border: 5px solid #E2ECE6;
+      border-top-color: var(--primary-green);
+      border-right-color: var(--gold-accent);
+      border-radius: 50%;
+      animation: spinLoader 0.85s linear infinite;
+    }
+
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--primary-green);
+      margin-bottom: 6px;
+    }
+
+    .loading-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-weight: bold;
+    }
+
+    /* بطاقة رسالة النجاح والشكر */
+    .msg {
+      margin-top: 18px;
+      padding: 18px 16px;
+      border-radius: 14px;
+      font-weight: bold;
+      font-size: 14.5px;
+      display: none;
+      line-height: 1.7;
+      border: 1.5px solid transparent;
+      text-align: center;
+    }
+
+    .msg.ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+      display: block;
+    }
+
+    .msg.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+      display: block;
+    }
+
+    .msg.err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+      display: block;
+    }
+
+    .check-badge {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: var(--primary-green);
+      color: #FFFFFF;
+      font-size: 24px;
+      line-height: 46px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(15, 61, 36, 0.25);
+    }
+
+    .msg.warn .check-badge {
+      background: #B45309;
+    }
+
+    .msg.err .check-badge {
+      background: #B91C1C;
+    }
+
+    .msg .msg-title {
+      font-size: 17px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .msg .msg-sub {
+      font-weight: normal;
+      font-size: 14px;
+      line-height: 1.7;
+    }
   </style>
+  
 </head>
 <body>
   <div class="card">
