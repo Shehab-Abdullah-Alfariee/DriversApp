@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dar-alshai-driver-app-v5';
+const CACHE_NAME = 'dar-alshai-driver-app-v8';
 const ASSETS = [
   './',
   './index.html',
