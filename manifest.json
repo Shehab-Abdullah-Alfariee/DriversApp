@@ -12,13 +12,13 @@
   "lang": "ar",
   "icons": [
     {
-      "src": "./dar-alshai.jpeg",
+      "src": "./dar-alshai.jpg",
       "sizes": "192x192",
       "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "./dar-alshai.jpeg",
+      "src": "./dar-alshai.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any"
