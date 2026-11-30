@@ -53,51 +53,63 @@
         <label for="moveDate">تاريخ التحرك *</label>
         <input type="date" id="moveDate" required />
       </div>
+
       <div class="field">
         <label for="moveTime">وقت التحرك *</label>
         <input type="time" id="moveTime" required />
       </div>
+
       <div class="field">
         <label for="driverSelection">الرقم الوظيفي - اسم السائق - رقم اللوحة *</label>
         <select id="driverSelection" required>
           <option value="">جاري تحميل القائمة...</option>
         </select>
       </div>
+
       <div class="field">
         <label for="fromLocation">التحميل من *</label>
         <select id="fromLocation" required>
           <option value="">اختر الموقع</option>
         </select>
+        <input type="text" id="fromOther" placeholder="اكتب اسم العميل أو موقع التحميل يدوياً" style="display:none; margin-top:8px;" />
       </div>
+
       <div class="field">
         <label for="toLocation">التسليم الى *</label>
         <select id="toLocation" required>
           <option value="">اختر الموقع</option>
         </select>
+        <input type="text" id="toOther" placeholder="اكتب اسم العميل أو موقع التسليم يدوياً" style="display:none; margin-top:8px;" />
       </div>
+
       <div class="field">
         <label for="tr1">رقم التحويل المخزني (1) *</label>
         <input type="text" id="tr1" required placeholder="أدخل رقم التحويل الأول" />
         <div class="dup-hint" id="dup1">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
       </div>
+
       <div class="field">
         <label for="tr2">رقم التحويل المخزني (2)</label>
         <input type="text" id="tr2" placeholder="اختياري" />
         <div class="dup-hint" id="dup2">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
       </div>
+
       <div class="field">
         <label for="tr3">رقم التحويل المخزني (3)</label>
         <input type="text" id="tr3" placeholder="اختياري" />
         <div class="dup-hint" id="dup3">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
       </div>
+
       <div class="field">
         <label for="pdfFile">ارفق ملف التحويلات المخزنية PDF *</label>
         <input type="file" id="pdfFile" accept="application/pdf,.pdf" required />
       </div>
+
       <div class="field">
         <label for="notes">ملاحظات السائق</label>
         <textarea id="notes" rows="2" placeholder="اختياري"></textarea>
       </div>
+
       <button type="submit" class="btn" id="submitBtn">إرسال الرحلة</button>
     </form>
 
@@ -105,7 +117,7 @@
   </div>
 
   <script>
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyY9Wh40mt2Cy-ShG3ljD4Ov3UZoxMmvlWlALLLkOQO0-uAa0TU9t3h-6oQjBe5S50ztw/exec';
+    const WEB_APP_URL = 'YOUR_WEB_APP_URL';
     let existingTransfers = [];
 
     if ('serviceWorker' in navigator) {
@@ -179,6 +191,16 @@
           o2.textContent = loc;
           toSel.appendChild(o2);
         });
+
+        const otherFrom = document.createElement('option');
+        otherFrom.value = 'أخرى';
+        otherFrom.textContent = 'أخرى (إدخال يدوي)';
+        fromSel.appendChild(otherFrom);
+
+        const otherTo = document.createElement('option');
+        otherTo.value = 'أخرى';
+        otherTo.textContent = 'أخرى (إدخال يدوي)';
+        toSel.appendChild(otherTo);
       } catch (err) {
         const box = document.getElementById('resultBox');
         box.className = 'msg err';
@@ -188,6 +210,25 @@
 
     initDefaults();
     loadInitialData();
+
+    const fromSel = document.getElementById('fromLocation');
+    const toSel = document.getElementById('toLocation');
+    const fromOther = document.getElementById('fromOther');
+    const toOther = document.getElementById('toOther');
+
+    fromSel.addEventListener('change', () => {
+      const isOther = fromSel.value === 'أخرى';
+      fromOther.style.display = isOther ? 'block' : 'none';
+      fromOther.required = isOther;
+      if (!isOther) fromOther.value = '';
+    });
+
+    toSel.addEventListener('change', () => {
+      const isOther = toSel.value === 'أخرى';
+      toOther.style.display = isOther ? 'block' : 'none';
+      toOther.required = isOther;
+      if (!isOther) toOther.value = '';
+    });
 
     document.getElementById('tr1').addEventListener('input', () => checkTransferInput('tr1', 'dup1'));
     document.getElementById('tr2').addEventListener('input', () => checkTransferInput('tr2', 'dup2'));
@@ -219,8 +260,10 @@
             moveDate: document.getElementById('moveDate').value,
             moveTime: document.getElementById('moveTime').value,
             driverSelection: document.getElementById('driverSelection').value,
-            fromLocation: document.getElementById('fromLocation').value,
-            toLocation: document.getElementById('toLocation').value,
+            fromLocation: fromSel.value,
+            fromOther: fromOther.value.trim(),
+            toLocation: toSel.value,
+            toOther: toOther.value.trim(),
             tr1: document.getElementById('tr1').value.trim(),
             tr2: document.getElementById('tr2').value.trim(),
             tr3: document.getElementById('tr3').value.trim(),
@@ -244,6 +287,12 @@
           document.getElementById('tr3').value = '';
           document.getElementById('notes').value = '';
           fileInput.value = '';
+          fromOther.value = '';
+          toOther.value = '';
+          fromOther.style.display = 'none';
+          toOther.style.display = 'none';
+          fromOther.required = false;
+          toOther.required = false;
           ['dup1', 'dup2', 'dup3'].forEach(id => document.getElementById(id).style.display = 'none');
           if (payload.tr1) existingTransfers.push(normalizeVal(payload.tr1));
           if (payload.tr2) existingTransfers.push(normalizeVal(payload.tr2));
