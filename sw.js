@@ -1,8 +1,9 @@
-const CACHE_NAME = 'driver-app-v1';
+const CACHE_NAME = 'dar-alshai-driver-app-v3';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './dar-alshai.jpeg'
 ];
 
 self.addEventListener('install', event => {
