@@ -19,8 +19,8 @@
       --text-muted: #5A6B60;
       --border-color: #D5E0D9;
       --success-bg: #E6F6EC;
-      --success-text: #0F5132;
-      --success-border: #8CD3A8;
+      --success-text: #0B4F2C;
+      --success-border: #68C58E;
       --warn-bg: #FFFBEB;
       --warn-text: #92400E;
       --warn-border: #FCD34D;
@@ -58,7 +58,6 @@
       text-align: center;
       color: #FFFFFF;
       border-bottom: 4px solid var(--gold-accent);
-      position: relative;
     }
 
     .logo-frame {
@@ -92,7 +91,6 @@
       font-size: 12.5px;
       font-weight: bold;
       margin-bottom: 8px;
-      letter-spacing: 0.2px;
     }
 
     h1 {
@@ -144,7 +142,6 @@
       font-size: 15px;
       background: #FFFFFF;
       color: var(--text-main);
-      transition: border-color 0.2s ease;
     }
 
     input:focus, select:focus, textarea:focus {
@@ -182,11 +179,6 @@
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(15, 61, 36, 0.22);
       border-bottom: 3px solid var(--gold-accent);
-      transition: transform 0.12s ease, opacity 0.2s ease;
-    }
-
-    .btn:active:not(:disabled) {
-      transform: scale(0.99);
     }
 
     .btn:disabled {
@@ -196,62 +188,10 @@
       cursor: not-allowed;
     }
 
-    .msg {
-      margin-top: 16px;
-      padding: 15px 16px;
-      border-radius: 12px;
-      font-weight: bold;
-      font-size: 14.5px;
-      display: none;
-      line-height: 1.7;
-      border: 1.5px solid transparent;
-    }
-
-    .msg.ok {
-      background: var(--success-bg);
-      color: var(--success-text);
-      border-color: var(--success-border);
-      display: block;
-    }
-
-    .msg.warn {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border-color: var(--warn-border);
-      display: block;
-    }
-
-    .msg.err {
-      background: var(--err-bg);
-      color: var(--err-text);
-      border-color: var(--err-border);
-      display: block;
-    }
-
-    .msg .msg-title {
-      font-size: 16px;
-      font-weight: bold;
-      margin-bottom: 5px;
-    }
-
-    .msg .msg-sub {
-      font-weight: normal;
-      font-size: 13.5px;
-      line-height: 1.65;
-    }
-
-    .footer-note {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 14px;
-      font-weight: bold;
-    }
-    /* طبقة التحميل الكاملة على الشاشة */
     .loading-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 61, 36, 0.72);
+      background: rgba(15, 61, 36, 0.74);
       backdrop-filter: blur(3px);
       display: none;
       align-items: center;
@@ -303,51 +243,59 @@
       font-weight: bold;
     }
 
-    /* بطاقة رسالة النجاح والشكر */
     .msg {
       margin-top: 18px;
-      padding: 18px 16px;
-      border-radius: 14px;
+      padding: 20px 18px;
+      border-radius: 16px;
       font-weight: bold;
-      font-size: 14.5px;
+      font-size: 15px;
       display: none;
-      line-height: 1.7;
-      border: 1.5px solid transparent;
+      line-height: 1.75;
+      border: 2px solid transparent;
       text-align: center;
+      animation: fadeUp 0.28s ease;
     }
 
-    .msg.ok {
-      background: var(--success-bg);
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.visible.ok {
+      display: block !important;
+      background: linear-gradient(180deg, #ECFDF3 0%, var(--success-bg) 100%);
       color: var(--success-text);
       border-color: var(--success-border);
-      display: block;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.16);
     }
 
-    .msg.warn {
+    .msg.visible.warn {
+      display: block !important;
       background: var(--warn-bg);
       color: var(--warn-text);
       border-color: var(--warn-border);
-      display: block;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.14);
     }
 
-    .msg.err {
+    .msg.visible.err {
+      display: block !important;
       background: var(--err-bg);
       color: var(--err-text);
       border-color: var(--err-border);
-      display: block;
+      box-shadow: 0 10px 24px rgba(239, 68, 68, 0.14);
     }
 
     .check-badge {
-      width: 46px;
-      height: 46px;
-      margin: 0 auto 10px;
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
       border-radius: 50%;
-      background: var(--primary-green);
+      background: linear-gradient(135deg, #15803D 0%, var(--primary-green) 100%);
       color: #FFFFFF;
-      font-size: 24px;
-      line-height: 46px;
+      font-size: 26px;
+      line-height: 52px;
       font-weight: bold;
-      box-shadow: 0 4px 12px rgba(15, 61, 36, 0.25);
+      box-shadow: 0 6px 14px rgba(21, 128, 61, 0.3);
     }
 
     .msg.warn .check-badge {
@@ -359,26 +307,34 @@
     }
 
     .msg .msg-title {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: bold;
       margin-bottom: 6px;
     }
 
     .msg .msg-sub {
-      font-weight: normal;
+      font-weight: bold;
       font-size: 14px;
-      line-height: 1.7;
+      line-height: 1.75;
+    }
+
+    .msg .msg-meta {
+      margin-top: 8px;
+      font-weight: normal;
+      font-size: 12.5px;
+      opacity: 0.9;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 14px;
+      font-weight: bold;
     }
   </style>
 </head>
 <body>
-  <div class="loading-overlay" id="loadingOverlay" aria-live="polite">
-    <div class="loading-box">
-      <div class="spinner"></div>
-      <div class="loading-title">جاري الإرسال يرجى الانتظار...</div>
-      <div class="loading-sub">شركة دار الشاي العربي للتجارة</div>
-    </div>
-  </div>
   <div class="card">
     <div class="brand-header">
       <div class="logo-frame">
@@ -472,8 +428,16 @@
     </div>
   </div>
 
+  <div class="loading-overlay" id="loadingOverlay" aria-live="polite">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div class="loading-title">جاري الإرسال يرجى الانتظار...</div>
+      <div class="loading-sub">شركة دار الشاي العربي للتجارة</div>
+    </div>
+  </div>
+
   <script>
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyD1PY8oiKzWA8LLM08NfAzOKC9jA6dZR6MjLln7FaC5C8mh2t-fiFMdSeFusjTLaYEOA/exec';
+    const WEB_APP_URL = 'YOUR_WEB_APP_URL';
     let existingTransfers = [];
 
     if ('serviceWorker' in navigator) {
@@ -507,15 +471,38 @@
       document.getElementById('moveTime').value = `${hh}:${min}`;
     }
 
+    function showResultCard(type, badgeIcon, titleText, subText, metaText) {
+      const box = document.getElementById('resultBox');
+      box.className = `msg visible ${type}`;
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div class="check-badge">${badgeIcon}</div>
+        <div class="msg-title">${titleText}</div>
+        <div class="msg-sub">${subText}</div>
+        ${metaText ? `<div class="msg-meta">${metaText}</div>` : ''}
+      `;
+      setTimeout(() => {
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+
     async function callApi(payloadObj) {
       const resp = await fetch(WEB_APP_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payloadObj)
       });
-      const json = await resp.json();
-      if (!json.ok) throw new Error(json.error || 'حدث خطأ في الخادم');
-      return json.result || json.data;
+      const text = await resp.text();
+      let json = {};
+      try {
+        json = JSON.parse(text);
+      } catch (e) {
+        throw new Error('استجابة غير متوقعة من الخادم');
+      }
+      if (json.ok === false) {
+        throw new Error(json.error || 'حدث خطأ في الخادم');
+      }
+      return json.result || json.data || json;
     }
 
     async function loadInitialData() {
@@ -558,9 +545,7 @@
         otherTo.textContent = 'أخرى (إدخال يدوي)';
         toSel.appendChild(otherTo);
       } catch (err) {
-        const box = document.getElementById('resultBox');
-        box.className = 'msg err';
-        box.innerHTML = `<div class="msg-title">✕ خطأ في تحميل البيانات</div><div class="msg-sub">${err.message}</div>`;
+        showResultCard('err', '✕', 'خطأ في تحميل البيانات', err.message, '');
       }
     }
 
@@ -599,12 +584,7 @@
       const file = fileInput.files[0];
 
       if (!file) {
-        box.className = 'msg err';
-        box.innerHTML = `
-          <div class="check-badge">✕</div>
-          <div class="msg-title">مرفق مطلوب</div>
-          <div class="msg-sub">يرجى إرفاق ملف التحويلات المخزنية PDF أولاً.</div>
-        `;
+        showResultCard('err', '✕', 'مرفق مطلوب', 'يرجى إرفاق ملف التحويلات المخزنية PDF أولاً.', '');
         return;
       }
 
@@ -644,34 +624,31 @@
           btn.textContent = 'إرسال الرحلة';
 
           const st = (res && res.status) ? String(res.status) : 'تم بنجاح';
+          const rowNum = (res && res.row) ? res.row : '—';
           const isError = st.startsWith('خطأ');
           const isWarning = !isError && (st.includes('تنبيه') || st.includes('لا يوجد'));
 
           if (isError) {
-            box.className = 'msg err';
-            box.innerHTML = `
-              <div class="check-badge">✕</div>
-              <div class="msg-title">تعذر إتمام الإرسال</div>
-              <div class="msg-sub">${st}</div>
-            `;
-            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            showResultCard('err', '✕', 'تعذر إتمام الإرسال', st, '');
             return;
           }
 
           if (isWarning) {
-            box.className = 'msg warn';
-            box.innerHTML = `
-              <div class="check-badge">✓</div>
-              <div class="msg-title">تم الإرسال مع ملاحظة — شكراً لكم</div>
-              <div class="msg-sub">نقدّر جهودكم وتعاونكم المستمر في شركة دار الشاي العربي للتجارة.<br>(صف رقم ${res.row} — ${st})</div>
-            `;
+            showResultCard(
+              'warn',
+              '✓',
+              'تم الإرسال مع ملاحظة — شكراً جزيلاً لكم',
+              'نقدّر جهودكم المستمرة وتعاونكم في شركة دار الشاي العربي للتجارة.',
+              `صف رقم (${rowNum}) — الحالة: ${st}`
+            );
           } else {
-            box.className = 'msg ok';
-            box.innerHTML = `
-              <div class="check-badge">✓</div>
-              <div class="msg-title">تم الإرسال بنجاح — شكراً لكم</div>
-              <div class="msg-sub">نقدّر جهودكم وحرصكم في شركة دار الشاي العربي للتجارة.<br>(صف رقم ${res.row})</div>
-            `;
+            showResultCard(
+              'ok',
+              '✓',
+              'تم الإرسال بنجاح — شكراً جزيلاً لكم',
+              'نقدّر جهودكم وحرصكم المستمر في شركة دار الشاي العربي للتجارة.',
+              `تم حفظ بيانات الرحلة وملف PDF بنجاح (صف رقم ${rowNum})`
+            );
           }
 
           document.getElementById('tripForm').reset();
@@ -690,18 +667,11 @@
           if (payload.tr2) existingTransfers.push(normalizeVal(payload.tr2));
           if (payload.tr3) existingTransfers.push(normalizeVal(payload.tr3));
           initDefaults();
-          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (err) {
           overlay.classList.remove('active');
           btn.disabled = false;
           btn.textContent = 'إرسال الرحلة';
-          box.className = 'msg err';
-          box.innerHTML = `
-            <div class="check-badge">✕</div>
-            <div class="msg-title">تعذر الإرسال</div>
-            <div class="msg-sub">${err.message}</div>
-          `;
-          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          showResultCard('err', '✕', 'تعذر إتمام الإرسال', err.message, '');
         }
       };
 
@@ -709,12 +679,7 @@
         overlay.classList.remove('active');
         btn.disabled = false;
         btn.textContent = 'إرسال الرحلة';
-        box.className = 'msg err';
-        box.innerHTML = `
-          <div class="check-badge">✕</div>
-          <div class="msg-title">تعذر قراءة الملف</div>
-          <div class="msg-sub">يرجى إعادة اختيار ملف PDF والمحاولة مرة أخرى.</div>
-        `;
+        showResultCard('err', '✕', 'تعذر قراءة الملف', 'يرجى إعادة اختيار ملف PDF والمحاولة مرة أخرى.', '');
       };
 
       reader.readAsDataURL(file);
