@@ -3,121 +3,348 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1f4e78" />
+  <meta name="theme-color" content="#0F3D24" />
   <link rel="manifest" href="./manifest.json" />
-  <title>حركة السائقين الخارجيين</title>
+  <title>حركة السائقين الخارجيين - دار الشاي العربي للتجارة</title>
   <style>
-    * { box-sizing: border-box; font-family: Calibri, 'Segoe UI', Tahoma, sans-serif; }
-    body { margin: 0; background: #f2f5f9; color: #1e293b; padding: 16px; }
+    :root {
+      --primary-green: #0F3D24;
+      --secondary-green: #1B5E37;
+      --light-green-bg: #EAF4EE;
+      --gold-accent: #C59B38;
+      --gold-light: #F9F3E3;
+      --bg-page: #F4F7F5;
+      --card-bg: #FFFFFF;
+      --text-main: #1A241E;
+      --text-muted: #5A6B60;
+      --border-color: #D5E0D9;
+      --success-bg: #E6F6EC;
+      --success-text: #0F5132;
+      --success-border: #8CD3A8;
+      --warn-bg: #FFFBEB;
+      --warn-text: #92400E;
+      --warn-border: #FCD34D;
+      --err-bg: #FEF2F2;
+      --err-text: #991B1B;
+      --err-border: #FCA5A5;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Calibri, 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #E8F0EB 0%, var(--bg-page) 100%);
+      color: var(--text-main);
+      padding: 18px 14px 36px;
+      min-height: 100vh;
+    }
+
     .card {
-      max-width: 540px; margin: 0 auto; background: #ffffff;
-      border-radius: 14px; padding: 20px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-      border-top: 5px solid #1f4e78;
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(15, 61, 36, 0.12);
+      border: 1px solid var(--border-color);
     }
-    h1 { margin: 0 0 4px; font-size: 20px; color: #1f4e78; text-align: center; }
-    .code { text-align: center; font-size: 13px; color: #64748b; margin-bottom: 18px; font-weight: bold; }
-    .field { margin-bottom: 14px; }
-    label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 14px; }
+
+    .brand-header {
+      background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+      padding: 22px 20px 18px;
+      text-align: center;
+      color: #FFFFFF;
+      border-bottom: 4px solid var(--gold-accent);
+      position: relative;
+    }
+
+    .logo-frame {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      padding: 4px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 0 0 3px var(--gold-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .company-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      color: #F7E3A1;
+      border: 1px solid rgba(197, 155, 56, 0.55);
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 21px;
+      font-weight: bold;
+      color: #FFFFFF;
+      line-height: 1.35;
+    }
+
+    .code {
+      font-size: 13px;
+      color: #D8E8DF;
+      font-weight: bold;
+    }
+
+    .form-body {
+      padding: 22px 20px 24px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+      background: #FAFDFB;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid #E4EDE7;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field:focus-within {
+      border-color: var(--secondary-green);
+      box-shadow: 0 0 0 3px rgba(27, 94, 55, 0.08);
+      background: #FFFFFF;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 7px;
+      font-size: 14px;
+      color: var(--primary-green);
+    }
+
     input, select, textarea {
-      width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1;
-      border-radius: 9px; font-size: 15px; background: #fff;
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 9px;
+      font-size: 15px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      transition: border-color 0.2s ease;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: #1f4e78; }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-green);
+    }
+
+    .other-input {
+      margin-top: 9px !important;
+      background: var(--gold-light) !important;
+      border-color: var(--gold-accent) !important;
+    }
+
     .dup-hint {
-      margin-top: 5px; font-size: 13px; font-weight: bold;
-      color: #92400e; background: #fef3c7; padding: 6px 10px;
-      border-radius: 7px; display: none;
+      margin-top: 7px;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      display: none;
     }
+
     .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 10px;
-      background: #1f4e78; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+      color: #FFFFFF;
+      font-size: 16.5px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 61, 36, 0.22);
+      border-bottom: 3px solid var(--gold-accent);
+      transition: transform 0.12s ease, opacity 0.2s ease;
     }
-    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      background: #94A3B8;
+      border-bottom-color: #64748B;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
     .msg {
-      margin-top: 14px; padding: 12px; border-radius: 9px;
-      font-weight: bold; font-size: 14px; display: none; line-height: 1.6;
+      margin-top: 16px;
+      padding: 15px 16px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 14.5px;
+      display: none;
+      line-height: 1.7;
+      border: 1.5px solid transparent;
     }
-    .msg.ok { background: #dcfce7; color: #166534; display: block; }
-    .msg.warn { background: #fef9c3; color: #854d0e; display: block; }
-    .msg.err { background: #fee2e2; color: #991b1b; display: block; }
+
+    .msg.ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+      display: block;
+    }
+
+    .msg.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+      display: block;
+    }
+
+    .msg.err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+      display: block;
+    }
+
+    .msg .msg-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .msg .msg-sub {
+      font-weight: normal;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 14px;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1 id="appTitle">حركة السائقين الخارجيين</h1>
-    <div class="code" id="appCode"></div>
-
-    <form id="tripForm">
-      <div class="field">
-        <label for="moveDate">تاريخ التحرك *</label>
-        <input type="date" id="moveDate" required />
+    <div class="brand-header">
+      <div class="logo-frame">
+        <img src="./dar-alshai.jpeg" alt="شعار شركة دار الشاي العربي للتجارة" onerror="this.style.display='none';" />
       </div>
+      <div class="company-tag">شركة دار الشاي العربي للتجارة</div>
+      <h1 id="appTitle">حركة السائقين الخارجيين</h1>
+      <div class="code" id="appCode"></div>
+    </div>
 
-      <div class="field">
-        <label for="moveTime">وقت التحرك *</label>
-        <input type="time" id="moveTime" required />
-      </div>
+    <div class="form-body">
+      <form id="tripForm">
+        <div class="field">
+          <label for="moveDate">تاريخ التحرك *</label>
+          <input type="date" id="moveDate" required />
+        </div>
 
-      <div class="field">
-        <label for="driverSelection">الرقم الوظيفي - اسم السائق - رقم اللوحة *</label>
-        <select id="driverSelection" required>
-          <option value="">جاري تحميل القائمة...</option>
-        </select>
-      </div>
+        <div class="field">
+          <label for="moveTime">وقت التحرك *</label>
+          <input type="time" id="moveTime" required />
+        </div>
 
-      <div class="field">
-        <label for="fromLocation">التحميل من *</label>
-        <select id="fromLocation" required>
-          <option value="">اختر الموقع</option>
-        </select>
-        <input type="text" id="fromOther" placeholder="اكتب اسم العميل أو موقع التحميل يدوياً" style="display:none; margin-top:8px;" />
-      </div>
+        <div class="field">
+          <label for="driverSelection">الرقم الوظيفي - اسم السائق - رقم اللوحة *</label>
+          <select id="driverSelection" required>
+            <option value="">جاري تحميل القائمة...</option>
+          </select>
+        </div>
 
-      <div class="field">
-        <label for="toLocation">التسليم الى *</label>
-        <select id="toLocation" required>
-          <option value="">اختر الموقع</option>
-        </select>
-        <input type="text" id="toOther" placeholder="اكتب اسم العميل أو موقع التسليم يدوياً" style="display:none; margin-top:8px;" />
-      </div>
+        <div class="field">
+          <label for="fromLocation">التحميل من *</label>
+          <select id="fromLocation" required>
+            <option value="">اختر الموقع</option>
+          </select>
+          <input
+            type="text"
+            id="fromOther"
+            class="other-input"
+            placeholder="اكتب اسم العميل أو موقع التحميل يدوياً"
+            style="display:none;"
+          />
+        </div>
 
-      <div class="field">
-        <label for="tr1">رقم التحويل المخزني (1) *</label>
-        <input type="text" id="tr1" required placeholder="أدخل رقم التحويل الأول" />
-        <div class="dup-hint" id="dup1">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
-      </div>
+        <div class="field">
+          <label for="toLocation">التسليم الى *</label>
+          <select id="toLocation" required>
+            <option value="">اختر الموقع</option>
+          </select>
+          <input
+            type="text"
+            id="toOther"
+            class="other-input"
+            placeholder="اكتب اسم العميل أو موقع التسليم يدوياً"
+            style="display:none;"
+          />
+        </div>
 
-      <div class="field">
-        <label for="tr2">رقم التحويل المخزني (2)</label>
-        <input type="text" id="tr2" placeholder="اختياري" />
-        <div class="dup-hint" id="dup2">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
-      </div>
+        <div class="field">
+          <label for="tr1">رقم التحويل المخزني (1) *</label>
+          <input type="text" id="tr1" required placeholder="أدخل رقم التحويل الأول" />
+          <div class="dup-hint" id="dup1">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
+        </div>
 
-      <div class="field">
-        <label for="tr3">رقم التحويل المخزني (3)</label>
-        <input type="text" id="tr3" placeholder="اختياري" />
-        <div class="dup-hint" id="dup3">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
-      </div>
+        <div class="field">
+          <label for="tr2">رقم التحويل المخزني (2)</label>
+          <input type="text" id="tr2" placeholder="اختياري" />
+          <div class="dup-hint" id="dup2">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
+        </div>
 
-      <div class="field">
-        <label for="pdfFile">ارفق ملف التحويلات المخزنية PDF *</label>
-        <input type="file" id="pdfFile" accept="application/pdf,.pdf" required />
-      </div>
+        <div class="field">
+          <label for="tr3">رقم التحويل المخزني (3)</label>
+          <input type="text" id="tr3" placeholder="اختياري" />
+          <div class="dup-hint" id="dup3">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
+        </div>
 
-      <div class="field">
-        <label for="notes">ملاحظات السائق</label>
-        <textarea id="notes" rows="2" placeholder="اختياري"></textarea>
-      </div>
+        <div class="field">
+          <label for="pdfFile">ارفق ملف التحويلات المخزنية PDF *</label>
+          <input type="file" id="pdfFile" accept="application/pdf,.pdf" required />
+        </div>
 
-      <button type="submit" class="btn" id="submitBtn">إرسال الرحلة</button>
-    </form>
+        <div class="field">
+          <label for="notes">ملاحظات السائق</label>
+          <textarea id="notes" rows="2" placeholder="اختياري"></textarea>
+        </div>
 
-    <div class="msg" id="resultBox"></div>
+        <button type="submit" class="btn" id="submitBtn">إرسال الرحلة</button>
+      </form>
+
+      <div class="msg" id="resultBox"></div>
+      <div class="footer-note">شركة دار الشاي العربي للتجارة — نظام متابعة حركة السائقين</div>
+    </div>
   </div>
 
   <script>
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwJOuq6xckTn2nGBuEtQ_f471Karyr9TheqA77bVNnNWty-EihdbdknD3NEu_C6gDy0zw/exec';
+    const WEB_APP_URL = 'YOUR_WEB_APP_URL';
     let existingTransfers = [];
 
     if ('serviceWorker' in navigator) {
@@ -204,7 +431,7 @@
       } catch (err) {
         const box = document.getElementById('resultBox');
         box.className = 'msg err';
-        box.textContent = 'خطأ في تحميل البيانات: ' + err.message;
+        box.innerHTML = `<div class="msg-title">✕ خطأ في تحميل البيانات</div><div class="msg-sub">${err.message}</div>`;
       }
     }
 
@@ -243,12 +470,12 @@
 
       if (!file) {
         box.className = 'msg err';
-        box.textContent = 'يرجى إرفاق ملف PDF أولاً.';
+        box.innerHTML = `<div class="msg-title">✕ مرفق مطلوب</div><div class="msg-sub">يرجى إرفاق ملف التحويلات المخزنية PDF أولاً.</div>`;
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = 'جاري الإرسال والمعالجة...';
+      btn.textContent = 'جاري الإرسال...';
       box.className = 'msg';
       box.style.display = 'none';
 
@@ -278,15 +505,35 @@
           const res = await callApi({ action: 'submitTrip', payload: payload });
           btn.disabled = false;
           btn.textContent = 'إرسال الرحلة';
-          const st = res.status || '';
-          box.className = 'msg ' + (st.startsWith('خطأ') ? 'err' : (st.includes('تنبيه') ? 'warn' : 'ok'));
-          box.textContent = `تم تسجيل الصف رقم (${res.row}) — الحالة: ${st}`;
 
-          document.getElementById('tr1').value = '';
-          document.getElementById('tr2').value = '';
-          document.getElementById('tr3').value = '';
-          document.getElementById('notes').value = '';
-          fileInput.value = '';
+          const st = (res && res.status) ? String(res.status) : 'تم بنجاح';
+          const isError = st.startsWith('خطأ');
+          const isWarning = !isError && (st.includes('تنبيه') || st.includes('لا يوجد'));
+
+          if (isError) {
+            box.className = 'msg err';
+            box.innerHTML = `<div class="msg-title">✕ تعذر إتمام الإرسال</div><div class="msg-sub">${st}</div>`;
+            return;
+          }
+
+          if (isWarning) {
+            box.className = 'msg warn';
+            box.innerHTML = `
+              <div class="msg-title">✓ تم الإرسال مع ملاحظة، شكراً لكم</div>
+              <div class="msg-sub">نقدّر جهودكم وتعاونكم في شركة دار الشاي العربي للتجارة (صف رقم ${res.row} — ${st}).</div>
+            `;
+          } else {
+            box.className = 'msg ok';
+            box.innerHTML = `
+              <div class="msg-title">✓ تم الإرسال بنجاح، شكراً لكم</div>
+              <div class="msg-sub">نقدّر جهودكم المستمرة وحرصكم في شركة دار الشاي العربي للتجارة (صف رقم ${res.row}).</div>
+            `;
+          }
+
+          document.getElementById('tripForm').reset();
+          document.getElementById('driverSelection').selectedIndex = 0;
+          fromSel.selectedIndex = 0;
+          toSel.selectedIndex = 0;
           fromOther.value = '';
           toOther.value = '';
           fromOther.style.display = 'none';
@@ -294,15 +541,17 @@
           fromOther.required = false;
           toOther.required = false;
           ['dup1', 'dup2', 'dup3'].forEach(id => document.getElementById(id).style.display = 'none');
+
           if (payload.tr1) existingTransfers.push(normalizeVal(payload.tr1));
           if (payload.tr2) existingTransfers.push(normalizeVal(payload.tr2));
           if (payload.tr3) existingTransfers.push(normalizeVal(payload.tr3));
           initDefaults();
+          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (err) {
           btn.disabled = false;
           btn.textContent = 'إرسال الرحلة';
           box.className = 'msg err';
-          box.textContent = 'تعذر الإرسال: ' + err.message;
+          box.innerHTML = `<div class="msg-title">✕ تعذر الإرسال</div><div class="msg-sub">${err.message}</div>`;
         }
       };
       reader.readAsDataURL(file);
