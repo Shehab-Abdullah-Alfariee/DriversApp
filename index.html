@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1f4e78" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>حركة السائقين الخارجيين</title>
+  <style>
+    * { box-sizing: border-box; font-family: Calibri, 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; background: #f2f5f9; color: #1e293b; padding: 16px; }
+    .card {
+      max-width: 540px; margin: 0 auto; background: #ffffff;
+      border-radius: 14px; padding: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      border-top: 5px solid #1f4e78;
+    }
+    h1 { margin: 0 0 4px; font-size: 20px; color: #1f4e78; text-align: center; }
+    .code { text-align: center; font-size: 13px; color: #64748b; margin-bottom: 18px; font-weight: bold; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 14px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1;
+      border-radius: 9px; font-size: 15px; background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #1f4e78; }
+    .dup-hint {
+      margin-top: 5px; font-size: 13px; font-weight: bold;
+      color: #92400e; background: #fef3c7; padding: 6px 10px;
+      border-radius: 7px; display: none;
+    }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 10px;
+      background: #1f4e78; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer;
+    }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .msg {
+      margin-top: 14px; padding: 12px; border-radius: 9px;
+      font-weight: bold; font-size: 14px; display: none; line-height: 1.6;
+    }
+    .msg.ok { background: #dcfce7; color: #166534; display: block; }
+    .msg.warn { background: #fef9c3; color: #854d0e; display: block; }
+    .msg.err { background: #fee2e2; color: #991b1b; display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="appTitle">حركة السائقين الخارجيين</h1>
+    <div class="code" id="appCode"></div>
+
+    <form id="tripForm">
+      <div class="field">
+        <label for="moveDate">تاريخ التحرك *</label>
+        <input type="date" id="moveDate" required />
+      </div>
+      <div class="field">
+        <label for="moveTime">وقت التحرك *</label>
+        <input type="time" id="moveTime" required />
+      </div>
+      <div class="field">
+        <label for="driverSelection">الرقم الوظيفي - اسم السائق - رقم اللوحة *</label>
+        <select id="driverSelection" required>
+          <option value="">جاري تحميل القائمة...</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fromLocation">التحميل من *</label>
+        <select id="fromLocation" required>
+          <option value="">اختر الموقع</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="toLocation">التسليم الى *</label>
+        <select id="toLocation" required>
+          <option value="">اختر الموقع</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tr1">رقم التحويل المخزني (1) *</label>
+        <input type="text" id="tr1" required placeholder="أدخل رقم التحويل الأول" />
+        <div class="dup-hint" id="dup1">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
+      </div>
+      <div class="field">
+        <label for="tr2">رقم التحويل المخزني (2)</label>
+        <input type="text" id="tr2" placeholder="اختياري" />
+        <div class="dup-hint" id="dup2">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
+      </div>
+      <div class="field">
+        <label for="tr3">رقم التحويل المخزني (3)</label>
+        <input type="text" id="tr3" placeholder="اختياري" />
+        <div class="dup-hint" id="dup3">تنبيه: هذا الرقم مسجل مسبقاً في النظام</div>
+      </div>
+      <div class="field">
+        <label for="pdfFile">ارفق ملف التحويلات المخزنية PDF *</label>
+        <input type="file" id="pdfFile" accept="application/pdf,.pdf" required />
+      </div>
+      <div class="field">
+        <label for="notes">ملاحظات السائق</label>
+        <textarea id="notes" rows="2" placeholder="اختياري"></textarea>
+      </div>
+      <button type="submit" class="btn" id="submitBtn">إرسال الرحلة</button>
+    </form>
+
+    <div class="msg" id="resultBox"></div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyY9Wh40mt2Cy-ShG3ljD4Ov3UZoxMmvlWlALLLkOQO0-uAa0TU9t3h-6oQjBe5S50ztw/exec';
+    let existingTransfers = [];
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    function normalizeVal(s) {
+      return String(s || '')
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[إأآا]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function checkTransferInput(inputId, hintId) {
+      const val = normalizeVal(document.getElementById(inputId).value);
+      const hint = document.getElementById(hintId);
+      hint.style.display = (val && existingTransfers.includes(val)) ? 'block' : 'none';
+    }
+
+    function initDefaults() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('moveDate').value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('moveTime').value = `${hh}:${min}`;
+    }
+
+    async function callApi(payloadObj) {
+      const resp = await fetch(WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payloadObj)
+      });
+      const json = await resp.json();
+      if (!json.ok) throw new Error(json.error || 'حدث خطأ في الخادم');
+      return json.result || json.data;
+    }
+
+    async function loadInitialData() {
+      try {
+        const data = await callApi({ action: 'getInitData' });
+        document.getElementById('appTitle').textContent = data.title || 'حركة السائقين الخارجيين';
+        document.getElementById('appCode').textContent = data.code || '';
+        existingTransfers = data.existingTransfers || [];
+
+        const driverSel = document.getElementById('driverSelection');
+        driverSel.innerHTML = '<option value="">اختر السائق واللوحة</option>';
+        (data.drivers || []).forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = d;
+          driverSel.appendChild(opt);
+        });
+
+        const fromSel = document.getElementById('fromLocation');
+        const toSel = document.getElementById('toLocation');
+        (data.locations || []).forEach(loc => {
+          const o1 = document.createElement('option');
+          o1.value = loc;
+          o1.textContent = loc;
+          fromSel.appendChild(o1);
+
+          const o2 = document.createElement('option');
+          o2.value = loc;
+          o2.textContent = loc;
+          toSel.appendChild(o2);
+        });
+      } catch (err) {
+        const box = document.getElementById('resultBox');
+        box.className = 'msg err';
+        box.textContent = 'خطأ في تحميل البيانات: ' + err.message;
+      }
+    }
+
+    initDefaults();
+    loadInitialData();
+
+    document.getElementById('tr1').addEventListener('input', () => checkTransferInput('tr1', 'dup1'));
+    document.getElementById('tr2').addEventListener('input', () => checkTransferInput('tr2', 'dup2'));
+    document.getElementById('tr3').addEventListener('input', () => checkTransferInput('tr3', 'dup3'));
+
+    document.getElementById('tripForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const box = document.getElementById('resultBox');
+      const fileInput = document.getElementById('pdfFile');
+      const file = fileInput.files[0];
+
+      if (!file) {
+        box.className = 'msg err';
+        box.textContent = 'يرجى إرفاق ملف PDF أولاً.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'جاري الإرسال والمعالجة...';
+      box.className = 'msg';
+      box.style.display = 'none';
+
+      const reader = new FileReader();
+      reader.onload = async function() {
+        try {
+          const base64 = String(reader.result || '').split(',')[1] || '';
+          const payload = {
+            moveDate: document.getElementById('moveDate').value,
+            moveTime: document.getElementById('moveTime').value,
+            driverSelection: document.getElementById('driverSelection').value,
+            fromLocation: document.getElementById('fromLocation').value,
+            toLocation: document.getElementById('toLocation').value,
+            tr1: document.getElementById('tr1').value.trim(),
+            tr2: document.getElementById('tr2').value.trim(),
+            tr3: document.getElementById('tr3').value.trim(),
+            notes: document.getElementById('notes').value.trim(),
+            fileData: {
+              name: file.name,
+              mimeType: file.type || 'application/pdf',
+              base64: base64
+            }
+          };
+
+          const res = await callApi({ action: 'submitTrip', payload: payload });
+          btn.disabled = false;
+          btn.textContent = 'إرسال الرحلة';
+          const st = res.status || '';
+          box.className = 'msg ' + (st.startsWith('خطأ') ? 'err' : (st.includes('تنبيه') ? 'warn' : 'ok'));
+          box.textContent = `تم تسجيل الصف رقم (${res.row}) — الحالة: ${st}`;
+
+          document.getElementById('tr1').value = '';
+          document.getElementById('tr2').value = '';
+          document.getElementById('tr3').value = '';
+          document.getElementById('notes').value = '';
+          fileInput.value = '';
+          ['dup1', 'dup2', 'dup3'].forEach(id => document.getElementById(id).style.display = 'none');
+          if (payload.tr1) existingTransfers.push(normalizeVal(payload.tr1));
+          if (payload.tr2) existingTransfers.push(normalizeVal(payload.tr2));
+          if (payload.tr3) existingTransfers.push(normalizeVal(payload.tr3));
+          initDefaults();
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = 'إرسال الرحلة';
+          box.className = 'msg err';
+          box.textContent = 'تعذر الإرسال: ' + err.message;
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>
