@@ -370,7 +370,6 @@
       line-height: 1.7;
     }
   </style>
-  
 </head>
 <body>
   <div class="loading-overlay" id="loadingOverlay" aria-live="polite">
@@ -595,12 +594,17 @@
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
       const box = document.getElementById('resultBox');
+      const overlay = document.getElementById('loadingOverlay');
       const fileInput = document.getElementById('pdfFile');
       const file = fileInput.files[0];
 
       if (!file) {
         box.className = 'msg err';
-        box.innerHTML = `<div class="msg-title">✕ مرفق مطلوب</div><div class="msg-sub">يرجى إرفاق ملف التحويلات المخزنية PDF أولاً.</div>`;
+        box.innerHTML = `
+          <div class="check-badge">✕</div>
+          <div class="msg-title">مرفق مطلوب</div>
+          <div class="msg-sub">يرجى إرفاق ملف التحويلات المخزنية PDF أولاً.</div>
+        `;
         return;
       }
 
@@ -608,6 +612,7 @@
       btn.textContent = 'جاري الإرسال...';
       box.className = 'msg';
       box.style.display = 'none';
+      overlay.classList.add('active');
 
       const reader = new FileReader();
       reader.onload = async function() {
@@ -633,6 +638,8 @@
           };
 
           const res = await callApi({ action: 'submitTrip', payload: payload });
+
+          overlay.classList.remove('active');
           btn.disabled = false;
           btn.textContent = 'إرسال الرحلة';
 
@@ -642,21 +649,28 @@
 
           if (isError) {
             box.className = 'msg err';
-            box.innerHTML = `<div class="msg-title">✕ تعذر إتمام الإرسال</div><div class="msg-sub">${st}</div>`;
+            box.innerHTML = `
+              <div class="check-badge">✕</div>
+              <div class="msg-title">تعذر إتمام الإرسال</div>
+              <div class="msg-sub">${st}</div>
+            `;
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             return;
           }
 
           if (isWarning) {
             box.className = 'msg warn';
             box.innerHTML = `
-              <div class="msg-title">✓ تم الإرسال مع ملاحظة، شكراً لكم</div>
-              <div class="msg-sub">نقدّر جهودكم وتعاونكم في شركة دار الشاي العربي للتجارة (صف رقم ${res.row} — ${st}).</div>
+              <div class="check-badge">✓</div>
+              <div class="msg-title">تم الإرسال مع ملاحظة — شكراً لكم</div>
+              <div class="msg-sub">نقدّر جهودكم وتعاونكم المستمر في شركة دار الشاي العربي للتجارة.<br>(صف رقم ${res.row} — ${st})</div>
             `;
           } else {
             box.className = 'msg ok';
             box.innerHTML = `
-              <div class="msg-title">✓ تم الإرسال بنجاح، شكراً لكم</div>
-              <div class="msg-sub">نقدّر جهودكم المستمرة وحرصكم في شركة دار الشاي العربي للتجارة (صف رقم ${res.row}).</div>
+              <div class="check-badge">✓</div>
+              <div class="msg-title">تم الإرسال بنجاح — شكراً لكم</div>
+              <div class="msg-sub">نقدّر جهودكم وحرصكم في شركة دار الشاي العربي للتجارة.<br>(صف رقم ${res.row})</div>
             `;
           }
 
@@ -678,12 +692,31 @@
           initDefaults();
           box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (err) {
+          overlay.classList.remove('active');
           btn.disabled = false;
           btn.textContent = 'إرسال الرحلة';
           box.className = 'msg err';
-          box.innerHTML = `<div class="msg-title">✕ تعذر الإرسال</div><div class="msg-sub">${err.message}</div>`;
+          box.innerHTML = `
+            <div class="check-badge">✕</div>
+            <div class="msg-title">تعذر الإرسال</div>
+            <div class="msg-sub">${err.message}</div>
+          `;
+          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       };
+
+      reader.onerror = function() {
+        overlay.classList.remove('active');
+        btn.disabled = false;
+        btn.textContent = 'إرسال الرحلة';
+        box.className = 'msg err';
+        box.innerHTML = `
+          <div class="check-badge">✕</div>
+          <div class="msg-title">تعذر قراءة الملف</div>
+          <div class="msg-sub">يرجى إعادة اختيار ملف PDF والمحاولة مرة أخرى.</div>
+        `;
+      };
+
       reader.readAsDataURL(file);
     });
   </script>
