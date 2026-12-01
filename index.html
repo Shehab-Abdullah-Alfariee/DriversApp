@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0F3D24" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./dar-alshai.jpg" />
-  <title>دار إمداد - نظام الرحلات الخاجية وحركة الأسطول</title>
+  <title>دار إمداد - نظام الرحلات الخارجية وحركة الأسطول</title>
   <style>
     :root {
       --primary-green: #0F3D24;
@@ -213,12 +213,49 @@
       border-color: var(--secondary-green);
     }
 
-    .file-chosen-name {
-      margin-top: 7px;
+    .attach-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .file-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--light-green-bg);
+      border: 1px solid #C5DEC9;
+      padding: 7px 10px;
+      border-radius: 8px;
       font-size: 12.5px;
       font-weight: bold;
-      color: var(--secondary-green);
+      color: var(--primary-green);
+    }
+
+    .file-item-name {
       word-break: break-all;
+      flex: 1;
+    }
+
+    .remove-file-btn {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .dup-hint {
@@ -408,7 +445,7 @@
       </div>
       <div class="company-tag">شركة دار الشاي العربي للتجارة</div>
       <h1 id="appTitle">دار إمداد</h1>
-      <div class="sub-title" id="appSubtitle">نظام التحويلات المخزنية وحركة الأسطول</div>
+      <div class="sub-title" id="appSubtitle">نظام تسجيل الرحلات الخارجية وحركة الأسطول</div>
       <div class="code" id="appCode"></div>
     </div>
 
@@ -479,14 +516,15 @@
         </div>
 
         <div class="field">
-          <label for="pdfFile">إرفاق التحويل المخزني (صفحة واحدة صورة / أكثر من صفحة PDF) *</label>
+          <label for="pdfFile">إرفاق التحويلات المخزنية (حتى 5 ملفات: صور أو PDF) *</label>
+          <div class="attach-hint">صفحة واحدة = صورة، أكثر من صفحة = PDF (يمكن إضافة عدة ملفات بحد أقصى 5)</div>
           <div class="attach-actions">
             <button type="button" class="attach-btn" id="camBtn">📷 الكاميرا</button>
             <button type="button" class="attach-btn" id="galleryBtn">🖼️ المعرض</button>
             <button type="button" class="attach-btn" id="pdfBtn">📄 ملف PDF</button>
           </div>
-          <input type="file" id="pdfFile" accept="image/*,application/pdf,.pdf" required />
-          <div class="file-chosen-name" id="fileChosenName"></div>
+          <input type="file" id="pdfFile" accept="image/*,application/pdf,.pdf" multiple />
+          <div class="file-list" id="fileListContainer"></div>
         </div>
 
         <div class="field">
@@ -512,8 +550,10 @@
 
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyD1PY8oiKzWA8LLM08NfAzOKC9jA6dZR6MjLln7FaC5C8mh2t-fiFMdSeFusjTLaYEOA/exec';
+    const MAX_FILES = 5;
     let existingTransfers = [];
     let visibleExtraTransfers = 0;
+    let attachedFiles = [];
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -559,42 +599,99 @@
     const camBtn = document.getElementById('camBtn');
     const galleryBtn = document.getElementById('galleryBtn');
     const pdfBtn = document.getElementById('pdfBtn');
-    const fileChosenName = document.getElementById('fileChosenName');
+    const fileListContainer = document.getElementById('fileListContainer');
 
     function setActiveAttachBtn(activeBtn) {
       [camBtn, galleryBtn, pdfBtn].forEach(b => b.classList.remove('active'));
       if (activeBtn) activeBtn.classList.add('active');
     }
 
+    function renderFileList() {
+      fileListContainer.innerHTML = '';
+      attachedFiles.forEach((f, idx) => {
+        const sizeKb = Math.max(1, Math.round(f.size / 1024));
+        const item = document.createElement('div');
+        item.className = 'file-item';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'file-item-name';
+        nameSpan.textContent = `${idx + 1}. ${f.name} (${sizeKb} KB)`;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'remove-file-btn';
+        delBtn.textContent = 'حذف';
+        delBtn.addEventListener('click', () => {
+          attachedFiles.splice(idx, 1);
+          renderFileList();
+        });
+
+        item.appendChild(nameSpan);
+        item.appendChild(delBtn);
+        fileListContainer.appendChild(item);
+      });
+    }
+
     camBtn.addEventListener('click', () => {
+      if (attachedFiles.length >= MAX_FILES) {
+        showResultCard('warn', '!', 'الحد الأقصى للمرفقات', `يمكن إرفاق ${MAX_FILES} ملفات كحد أقصى لكل رحلة.`, '');
+        return;
+      }
       setActiveAttachBtn(camBtn);
+      pdfFileInput.value = '';
       pdfFileInput.setAttribute('accept', 'image/*');
       pdfFileInput.setAttribute('capture', 'environment');
       pdfFileInput.click();
     });
 
     galleryBtn.addEventListener('click', () => {
+      if (attachedFiles.length >= MAX_FILES) {
+        showResultCard('warn', '!', 'الحد الأقصى للمرفقات', `يمكن إرفاق ${MAX_FILES} ملفات كحد أقصى لكل رحلة.`, '');
+        return;
+      }
       setActiveAttachBtn(galleryBtn);
+      pdfFileInput.value = '';
       pdfFileInput.removeAttribute('capture');
       pdfFileInput.setAttribute('accept', 'image/*');
       pdfFileInput.click();
     });
 
     pdfBtn.addEventListener('click', () => {
+      if (attachedFiles.length >= MAX_FILES) {
+        showResultCard('warn', '!', 'الحد الأقصى للمرفقات', `يمكن إرفاق ${MAX_FILES} ملفات كحد أقصى لكل رحلة.`, '');
+        return;
+      }
       setActiveAttachBtn(pdfBtn);
+      pdfFileInput.value = '';
       pdfFileInput.removeAttribute('capture');
       pdfFileInput.setAttribute('accept', 'application/pdf,.pdf');
       pdfFileInput.click();
     });
 
     pdfFileInput.addEventListener('change', () => {
-      const f = pdfFileInput.files[0];
-      if (!f) {
-        fileChosenName.textContent = '';
+      const picked = Array.from(pdfFileInput.files || []);
+      if (!picked.length) return;
+
+      const availableSlots = MAX_FILES - attachedFiles.length;
+      if (availableSlots <= 0) {
+        showResultCard('warn', '!', 'الحد الأقصى للمرفقات', `يمكن إرفاق ${MAX_FILES} ملفات كحد أقصى لكل رحلة.`, '');
+        pdfFileInput.value = '';
         return;
       }
-      const sizeKb = Math.round(f.size / 1024);
-      fileChosenName.textContent = `الملف المختار: ${f.name} (${sizeKb} KB)`;
+
+      if (picked.length > availableSlots) {
+        showResultCard(
+          'warn',
+          '!',
+          'تم تجاوز الحد الأقصى (5 ملفات)',
+          `تمت إضافة أول ${availableSlots} ملفات فقط ليصبح المجموع ${MAX_FILES} ملفات.`,
+          ''
+        );
+      }
+
+      attachedFiles = attachedFiles.concat(picked.slice(0, availableSlots));
+      renderFileList();
+      pdfFileInput.value = '';
     });
 
     function compressImageFile(file, maxWidth = 1600, quality = 0.8) {
@@ -653,6 +750,19 @@
         reader.onerror = () => reject(new Error('تعذر قراءة ملف PDF'));
         reader.readAsDataURL(file);
       });
+    }
+
+    async function prepareAllFiles(files) {
+      const prepared = [];
+      for (const f of files) {
+        const isImage = (f.type && f.type.startsWith('image/')) || /\.(jpg|jpeg|png|webp|heic|heif)$/i.test(f.name || '');
+        if (isImage) {
+          prepared.push(await compressImageFile(f, 1600, 0.8));
+        } else {
+          prepared.push(await readPdfFile(f));
+        }
+      }
+      return prepared;
     }
 
     function initDefaults() {
@@ -776,10 +886,14 @@
       const btn = document.getElementById('submitBtn');
       const box = document.getElementById('resultBox');
       const overlay = document.getElementById('loadingOverlay');
-      const file = pdfFileInput.files[0];
 
-      if (!file) {
-        showResultCard('err', '✕', 'مرفق مطلوب', 'يرجى إرفاق ملف التحويل المخزني أولاً.', '');
+      if (!attachedFiles.length) {
+        showResultCard('err', '✕', 'مرفق مطلوب', 'يرجى إرفاق ملف التحويل المخزني (صورة أو PDF) أولاً.', '');
+        return;
+      }
+
+      if (attachedFiles.length > MAX_FILES) {
+        showResultCard('err', '✕', 'تجاوز الحد الأقصى', `الحد الأقصى المسموح هو ${MAX_FILES} ملفات فقط.`, '');
         return;
       }
 
@@ -790,9 +904,7 @@
       overlay.classList.add('active');
 
       try {
-        const fileData = file.type.startsWith('image/')
-          ? await compressImageFile(file, 1600, 0.8)
-          : await readPdfFile(file);
+        const filesData = await prepareAllFiles(attachedFiles);
 
         const payload = {
           moveDate: document.getElementById('moveDate').value,
@@ -806,7 +918,8 @@
           tr2: document.getElementById('tr2').value.trim(),
           tr3: document.getElementById('tr3').value.trim(),
           notes: document.getElementById('notes').value.trim(),
-          fileData: fileData
+          filesData: filesData,
+          fileData: filesData[0]
         };
 
         const res = await callApi({ action: 'submitTrip', payload: payload });
@@ -839,14 +952,15 @@
             '✓',
             'تم الإرسال بنجاح — شكراً جزيلاً لكم',
             'نقدّر جهودكم وحرصكم المستمر في شركة دار الشاي العربي للتجارة.',
-            `تم حفظ بيانات الرحلة والمرفق بنجاح (صف رقم ${rowNum})`
+            `تم حفظ بيانات الرحلة وعدد (${filesData.length}) مرفق بنجاح (صف رقم ${rowNum})`
           );
         }
 
         document.getElementById('tripForm').reset();
         resetExtraTransfers();
+        attachedFiles = [];
+        renderFileList();
         setActiveAttachBtn(null);
-        fileChosenName.textContent = '';
         pdfFileInput.removeAttribute('capture');
         pdfFileInput.setAttribute('accept', 'image/*,application/pdf,.pdf');
         document.getElementById('driverSelection').selectedIndex = 0;
