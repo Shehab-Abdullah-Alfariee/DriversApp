@@ -214,10 +214,23 @@
     }
 
     .attach-hint {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-muted);
       margin-bottom: 8px;
       font-weight: bold;
+      line-height: 1.55;
+    }
+
+    .attach-rule-note {
+      font-size: 12.5px;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-weight: bold;
+      line-height: 1.55;
     }
 
     .file-list {
@@ -516,14 +529,15 @@
         </div>
 
         <div class="field">
-          <label for="pdfFile">إرفاق التحويلات المخزنية (حتى 5 ملفات: صور أو PDF) *</label>
-          <div class="attach-hint">صفحة واحدة = صورة، أكثر من صفحة = PDF (يمكن إضافة عدة ملفات بحد أقصى 5)</div>
+          <label for="pdfFile">إرفاق التحويل المخزني (ملف واحد فقط: صورة واحدة أو ملف PDF واحد) *</label>
+          <div class="attach-hint">يُسمح برفع ملف واحد فقط: صورة واحدة للورقة الواحدة، أو ملف PDF واحد.</div>
+          <div class="attach-rule-note">تنبيه: إذا كان التحويل أكثر من ورقة، يجب إرفاقه كملف PDF واحد فقط (ولا يُسمح برفع أكثر من ملف أو أكثر من صورة).</div>
           <div class="attach-actions">
             <button type="button" class="attach-btn" id="camBtn">📷 الكاميرا</button>
             <button type="button" class="attach-btn" id="galleryBtn">🖼️ المعرض</button>
             <button type="button" class="attach-btn" id="pdfBtn">📄 ملف PDF</button>
           </div>
-          <input type="file" id="pdfFile" accept="image/*,application/pdf,.pdf" multiple />
+          <input type="file" id="pdfFile" accept="image/*,application/pdf,.pdf" />
           <div class="file-list" id="fileListContainer"></div>
         </div>
 
@@ -550,7 +564,9 @@
 
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyxKZd8BW1jxcOm5C-7RBuEL7zydjbl9o2xZ7O3LV4Ri_4TuOGv6jDrRpum8dUbixcpJw/exec';
-    const MAX_FILES = 5;
+    const MAX_FILES = 1;
+    const SINGLE_FILE_RULE_MSG = 'يُسمح برفع ملف واحد فقط: صورة واحدة، أو ملف PDF واحد (وإذا كان التحويل أكثر من ورقة فيجب إرفاقه كملف PDF واحد).';
+
     let existingTransfers = [];
     let visibleExtraTransfers = 0;
     let attachedFiles = [];
@@ -608,7 +624,7 @@
 
     function renderFileList() {
       fileListContainer.innerHTML = '';
-      attachedFiles.forEach((f, idx) => {
+      attachedFiles.slice(0, MAX_FILES).forEach((f, idx) => {
         const sizeKb = Math.max(1, Math.round(f.size / 1024));
         const item = document.createElement('div');
         item.className = 'file-item';
@@ -622,7 +638,7 @@
         delBtn.className = 'remove-file-btn';
         delBtn.textContent = 'حذف';
         delBtn.addEventListener('click', () => {
-          attachedFiles.splice(idx, 1);
+          attachedFiles = [];
           renderFileList();
         });
 
@@ -634,11 +650,18 @@
 
     camBtn.addEventListener('click', () => {
       if (attachedFiles.length >= MAX_FILES) {
-        showResultCard('warn', '!', 'الحد الأقصى للمرفقات', `يمكن إرفاق ${MAX_FILES} ملفات كحد أقصى لكل رحلة.`, '');
+        showResultCard(
+          'warn',
+          '!',
+          'مسموح بملف واحد فقط',
+          `يوجد ملف مرفق حالياً. احذف الملف أولاً لتغيير المرفق. ${SINGLE_FILE_RULE_MSG}`,
+          ''
+        );
         return;
       }
       setActiveAttachBtn(camBtn);
       pdfFileInput.value = '';
+      pdfFileInput.removeAttribute('multiple');
       pdfFileInput.setAttribute('accept', 'image/*');
       pdfFileInput.setAttribute('capture', 'environment');
       pdfFileInput.click();
@@ -646,11 +669,18 @@
 
     galleryBtn.addEventListener('click', () => {
       if (attachedFiles.length >= MAX_FILES) {
-        showResultCard('warn', '!', 'الحد الأقصى للمرفقات', `يمكن إرفاق ${MAX_FILES} ملفات كحد أقصى لكل رحلة.`, '');
+        showResultCard(
+          'warn',
+          '!',
+          'مسموح بملف واحد فقط',
+          `يوجد ملف مرفق حالياً. احذف الملف أولاً لتغيير المرفق. ${SINGLE_FILE_RULE_MSG}`,
+          ''
+        );
         return;
       }
       setActiveAttachBtn(galleryBtn);
       pdfFileInput.value = '';
+      pdfFileInput.removeAttribute('multiple');
       pdfFileInput.removeAttribute('capture');
       pdfFileInput.setAttribute('accept', 'image/*');
       pdfFileInput.click();
@@ -658,11 +688,18 @@
 
     pdfBtn.addEventListener('click', () => {
       if (attachedFiles.length >= MAX_FILES) {
-        showResultCard('warn', '!', 'الحد الأقصى للمرفقات', `يمكن إرفاق ${MAX_FILES} ملفات كحد أقصى لكل رحلة.`, '');
+        showResultCard(
+          'warn',
+          '!',
+          'مسموح بملف واحد فقط',
+          `يوجد ملف مرفق حالياً. احذف الملف أولاً لتغيير المرفق. ${SINGLE_FILE_RULE_MSG}`,
+          ''
+        );
         return;
       }
       setActiveAttachBtn(pdfBtn);
       pdfFileInput.value = '';
+      pdfFileInput.removeAttribute('multiple');
       pdfFileInput.removeAttribute('capture');
       pdfFileInput.setAttribute('accept', 'application/pdf,.pdf');
       pdfFileInput.click();
@@ -672,24 +709,21 @@
       const picked = Array.from(pdfFileInput.files || []);
       if (!picked.length) return;
 
-      const availableSlots = MAX_FILES - attachedFiles.length;
-      if (availableSlots <= 0) {
-        showResultCard('warn', '!', 'الحد الأقصى للمرفقات', `يمكن إرفاق ${MAX_FILES} ملفات كحد أقصى لكل رحلة.`, '');
+      if (attachedFiles.length >= MAX_FILES || picked.length > MAX_FILES) {
+        attachedFiles = [picked[0]];
+        renderFileList();
+        showResultCard(
+          'warn',
+          '!',
+          'تنبيه: ملف واحد فقط مسموح',
+          `تم اعتماد ملف واحد فقط (${picked[0].name}). ${SINGLE_FILE_RULE_MSG}`,
+          ''
+        );
         pdfFileInput.value = '';
         return;
       }
 
-      if (picked.length > availableSlots) {
-        showResultCard(
-          'warn',
-          '!',
-          'تم تجاوز الحد الأقصى (5 ملفات)',
-          `تمت إضافة أول ${availableSlots} ملفات فقط ليصبح المجموع ${MAX_FILES} ملفات.`,
-          ''
-        );
-      }
-
-      attachedFiles = attachedFiles.concat(picked.slice(0, availableSlots));
+      attachedFiles = [picked[0]];
       renderFileList();
       pdfFileInput.value = '';
     });
@@ -754,7 +788,7 @@
 
     async function prepareAllFiles(files) {
       const prepared = [];
-      for (const f of files) {
+      for (const f of files.slice(0, MAX_FILES)) {
         const isImage = (f.type && f.type.startsWith('image/')) || /\.(jpg|jpeg|png|webp|heic|heif)$/i.test(f.name || '');
         if (isImage) {
           prepared.push(await compressImageFile(f, 1600, 0.8));
@@ -888,12 +922,12 @@
       const overlay = document.getElementById('loadingOverlay');
 
       if (!attachedFiles.length) {
-        showResultCard('err', '✕', 'مرفق مطلوب', 'يرجى إرفاق ملف التحويل المخزني (صورة أو PDF) أولاً.', '');
+        showResultCard('err', '✕', 'مرفق مطلوب', `يرجى إرفاق ملف واحد فقط أولاً. ${SINGLE_FILE_RULE_MSG}`, '');
         return;
       }
 
       if (attachedFiles.length > MAX_FILES) {
-        showResultCard('err', '✕', 'تجاوز الحد الأقصى', `الحد الأقصى المسموح هو ${MAX_FILES} ملفات فقط.`, '');
+        showResultCard('err', '✕', 'مسموح بملف واحد فقط', SINGLE_FILE_RULE_MSG, '');
         return;
       }
 
@@ -952,7 +986,7 @@
             '✓',
             'تم الإرسال بنجاح — شكراً جزيلاً لكم',
             'نقدّر جهودكم وحرصكم المستمر في شركة دار الشاي العربي للتجارة.',
-            `تم حفظ بيانات الرحلة وعدد (${filesData.length}) مرفق بنجاح (صف رقم ${rowNum})`
+            `تم حفظ بيانات الرحلة وملف واحد بنجاح (صف رقم ${rowNum})`
           );
         }
 
@@ -961,6 +995,7 @@
         attachedFiles = [];
         renderFileList();
         setActiveAttachBtn(null);
+        pdfFileInput.removeAttribute('multiple');
         pdfFileInput.removeAttribute('capture');
         pdfFileInput.setAttribute('accept', 'image/*,application/pdf,.pdf');
         document.getElementById('driverSelection').selectedIndex = 0;
