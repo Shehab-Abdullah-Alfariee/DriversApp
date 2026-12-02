@@ -1,27 +1,27 @@
 {
-  "name": "دار إمداد - نظام الرحلات الخارجية وحركة الأسطول",
-  "short_name": "دار إمداد",
-  "description": "نظام الرحلات الخارجية للتحويلات المخزنية وحركة الأسطول - شركة دار الشاي العربي للتجارة",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#FFFFFF",
-  "theme_color": "#0F3D24",
-  "dir": "rtl",
-  "lang": "ar",
-  "icons": [
-    {
-      "src": "./dar-alshai.jpg",
-      "sizes": "192x192",
-      "type": "image/jpeg",
-      "purpose": "any"
-    },
-    {
-      "src": "./dar-alshai.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any"
-    }
-  ]
+    "name": "دار إمداد - نظام الرحلات الخارجية وحركة الأسطول",
+    "short_name": "دار إمداد",
+    "description": "نظام الرحلات الخارجية للتحويلات المخزنية وحركة الأسطول - شركة دار الشاي العربي للتجارة",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#FFFFFF",
+    "theme_color": "#0F3D24",
+    "dir": "rtl",
+    "lang": "ar",
+    "icons": [
+        {
+            "src": "./dar-alshai.jpg",
+            "sizes": "192x192",
+            "type": "image/jpeg",
+            "purpose": "any"
+        },
+        {
+            "src": "./dar-alshai.jpg",
+            "sizes": "512x512",
+            "type": "image/jpeg",
+            "purpose": "any"
+        }
+    ]
 }
