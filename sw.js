@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dar-emdad-app-v21';
+const CACHE_NAME = 'dar-emdad-app-v22';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -25,9 +25,8 @@ self.addEventListener('activate', (event) => {
                     }
                 })
             );
-        })
+        }).then(() => self.clients.claim())
     );
-    self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -37,20 +36,31 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== location.origin) return;
 
     event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
-            if (cachedResponse) {
-                return cachedResponse;
-            }
-            return fetch(event.request).then((networkResponse) => {
-                if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-                    return networkResponse;
+        fetch(event.request)
+            .then((networkResponse) => {
+                if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+                    const responseToCache = networkResponse.clone();
+                    caches.open(CACHE_NAME).then((cache) => {
+                        cache.put(event.request, responseToCache);
+                    });
                 }
-                const responseToCache = networkResponse.clone();
-                caches.open(CACHE_NAME).then((cache) => {
-                    cache.put(event.request, responseToCache);
-                });
                 return networkResponse;
-            });
-        })
+            })
+            .catch(() => caches.match(event.request))
     );
 });
+```[cite: 12]
+
+#### 2. جزء التحديث التلقائي والإشعار العربي/الإنجليزي في `index.html` و`DriverApp.html`
+أضف هذا التنسيق وهذا الجزء في قسم المرفقات داخل `index.html` و`DriverApp.html`:
+
+```css
+    .update-banner-en {
+      display: block;
+      margin-top: 4px;
+      direction: ltr;
+      text-align: left;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--success-text);
+    }
