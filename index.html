@@ -233,6 +233,16 @@
       line-height: 1.6;
     }
 
+    .update-banner-en {
+      display: block;
+      margin-top: 4px;
+      direction: ltr;
+      text-align: left;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--success-text);
+    }
+
     .attach-rule-note {
       font-size: 12.5px;
       color: var(--warn-text);
@@ -544,9 +554,13 @@
         <div class="field">
           <label for="pdfFile">إرفاق التحويل المخزني (صور أو ملف PDF واحد) *</label>
           <div class="update-banner">
-            🔔 تم التحديث: يمكنك الآن إضافة أكثر من صورة وسيتم دمجها تلقائياً في ملف PDF واحد، أو إرفاق ملف PDF جاهز مباشرة.
+            🔔 تم التحديث: يمكنك إضافة أكثر من صورة وسيتم دمجها تلقائياً في ملف PDF واحد، أو إرفاق ملف PDF جاهز.
+            <span class="update-banner-en">Update: You can add multiple photos (auto-merged into 1 PDF) or attach 1 ready PDF file.</span>
           </div>
-          <div class="attach-hint">ورقة واحدة = صورة، أكثر من ورقة = صوّرها أو اختر عدة صور وسيحوّلها التطبيق إلى PDF واحد (حد أقصى 6 صور أو ملف PDF واحد).</div>
+          <div class="attach-hint">
+            ورقة واحدة = صورة، أكثر من ورقة = صوّرها أو اختر عدة صور وسيتم دمجها في ملف PDF واحد (حد أقصى 6 صور أو ملف PDF واحد).
+            <span class="update-banner-en">1 page = 1 photo | Multiple pages = take/select multiple photos (auto-converted to 1 PDF, max 6 photos or 1 PDF).</span>
+          </div>
           <div class="attach-rule-note">ملاحظة: لا يمكن دمج ملف PDF مع صور؛ إذا اخترت ملف PDF فيكون ملفاً واحداً فقط.</div>
           <div class="attach-actions">
             <button type="button" class="attach-btn" id="camBtn">📷 الكاميرا</button>
@@ -587,7 +601,23 @@
     let attachedFiles = [];
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.update().catch(() => {});
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              reg.update().catch(() => {});
+            }
+          });
+        }).catch(() => {});
+      });
     }
 
     function isImageFile(f) {
@@ -1126,3 +1156,23 @@
   </script>
 </body>
 </html>
+```[cite: 13]
+
+### خطوات سريعة للتحقق بعد الرفع
+
+<Steps>
+  <Step subtitle="في مستودع GitHub" title="استبدل محتوى index.html وsw.js ثم احفظ">
+    افتح `index.html` و`sw.js` في فرع `main`، الصق الكود المحدث، واضغط **Commit changes**[cite: 10, 12, 13].
+    *Verification:* يظهر التحديث الأخير في سجل الكوميت بجانب الملفين في صفحة المستودع[cite: 10].
+  </Step>
+  <Step subtitle="في متصفح الجوال" title="افتح الرابط وتحقق من التحديث التلقائي والرسالة">
+    افتح رابط التطبيق في متصفح الجوال أو أعد فتحه بعد التثبيت، ثم تأكد من ظهور الإشعار بالعربية والإنجليزية وظهور خيار دمج الصور تلقائياً في ملف PDF واحد[cite: 12, 13].
+    *Verification:* تظهر رسالة التحديث ثنائية اللغة ويعمل `sw.js` على تحديث الكاش عند الدخول أو العودة للتطبيق[cite: 12, 13].
+  </Step>
+</Steps>
+
+<ElicitationsGroup message="ماذا تحب أن نفعل بعد رفع هذا الملف؟">
+  <Elicitation label="التحقق من التحديث" query="رفعت الملفات، كيف أتأكد أن الجوالات التقطت النسخة الجديدة تلقائياً؟"/>
+  <Elicitation label="دمج الصور في الاختبار" query="عند تجربة اختيار أكثر من صورة، كيف أتحقق من أن الناتج ملف PDF واحد سليم؟"/>
+  <Elicitation label="الرجوع لـ Submission_Log" query="ننتقل الآن لمراجعة أو تعديل سجل Submission_Log كما كنا؟"/>
+</ElicitationsGroup>
