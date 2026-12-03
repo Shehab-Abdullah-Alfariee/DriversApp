@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dar-emdad-app-v20';
+const CACHE_NAME = 'dar-emdad-app-v21';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
