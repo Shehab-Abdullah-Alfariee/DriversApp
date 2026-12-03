@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dar-emdad-app-v24';
+const CACHE_NAME = 'dar-emdad-app-v25';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -9,7 +9,17 @@ const ASSETS_TO_CACHE = [
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(ASSETS_TO_CACHE);
+            return Promise.all(
+                ASSETS_TO_CACHE.map((url) =>
+                    fetch(new Request(url, { cache: 'no-store' }))
+                        .then((resp) => {
+                            if (resp && resp.ok) {
+                                return cache.put(url, resp);
+                            }
+                        })
+                        .catch(() => {})
+                )
+            );
         })
     );
     self.skipWaiting();
@@ -36,7 +46,7 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== location.origin) return;
 
     event.respondWith(
-        fetch(event.request)
+        fetch(new Request(event.request, { cache: 'no-store' }))
             .then((networkResponse) => {
                 if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
                     const responseToCache = networkResponse.clone();
@@ -49,18 +59,3 @@ self.addEventListener('fetch', (event) => {
             .catch(() => caches.match(event.request))
     );
 });
-```[cite: 12]
-
-#### 2. جزء التحديث التلقائي والإشعار العربي/الإنجليزي في `index.html` و`DriverApp.html`
-أضف هذا التنسيق وهذا الجزء في قسم المرفقات داخل `index.html` و`DriverApp.html`:
-
-```css
-    .update-banner-en {
-      display: block;
-      margin-top: 4px;
-      direction: ltr;
-      text-align: left;
-      font-size: 12px;
-      font-weight: bold;
-      color: var(--success-text);
-    }
