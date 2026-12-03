@@ -595,29 +595,55 @@
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyxKZd8BW1jxcOm5C-7RBuEL7zydjbl9o2xZ7O3LV4Ri_4TuOGv6jDrRpum8dUbixcpJw/exec';
     const MAX_IMAGES = 6;
+    const CURRENT_BUILD = 'v25';
 
     let existingTransfers = [];
     let visibleExtraTransfers = 0;
     let attachedFiles = [];
 
-    if ('serviceWorker' in navigator) {
-      let refreshing = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (refreshing) return;
-        refreshing = true;
-        window.location.reload();
-      });
+    async function syncLatestBuildIfNeeded() {
+      try {
+        const res = await fetch(`./index.html?build_check=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache' }
+        });
+        if (!res.ok) return;
+        const htmlText = await res.text();
+        const match = htmlText.match(/const\s+CURRENT_BUILD\s*=\s*['"]([^'"]+)['"]/);
+        const remoteBuild = match ? match[1] : '';
 
+        if (remoteBuild && remoteBuild !== CURRENT_BUILD) {
+          const reloadKey = `dar_emdad_reloaded_${remoteBuild}`;
+          if (!sessionStorage.getItem(reloadKey)) {
+            sessionStorage.setItem(reloadKey, '1');
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+            window.location.replace(`./index.html?v=${encodeURIComponent(remoteBuild)}&t=${Date.now()}`);
+          }
+        }
+      } catch (e) {
+        // تجاهل الخطأ في حال عدم وجود إنترنت والاعتماد على النسخة الحالية
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then((reg) => {
           reg.update().catch(() => {});
+          syncLatestBuildIfNeeded();
+
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
               reg.update().catch(() => {});
+              syncLatestBuildIfNeeded();
             }
           });
         }).catch(() => {});
       });
+    } else {
+      window.addEventListener('load', syncLatestBuildIfNeeded);
     }
 
     function isImageFile(f) {
